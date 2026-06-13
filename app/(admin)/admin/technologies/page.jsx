@@ -11,8 +11,8 @@ export default async function TechnologiesPage() {
     const q = query(collection(db, "technologies"), orderBy("name"));
     const querySnapshot = await getDocs(q);
     technologies = querySnapshot.docs.map((doc) => ({
-      id: doc.id,
       ...doc.data(),
+      id: doc.id,
     }));
   } catch (error) {
     console.error("Error fetching technologies:", error);

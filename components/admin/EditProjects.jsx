@@ -15,6 +15,7 @@ export default function EditProjectForm({ project }) {
   const [projectDate, setProjectDate] = useState(project.project_date);
   const [imageFile, setImageFile] = useState(null);
   const [currentImageUrl, setCurrentImageUrl] = useState(project.image_url);
+  const [isArchived, setIsArchived] = useState(project.is_archived || false);
 
   const [technologies, setTechnologies] = useState([]);
   const [selectedTech, setSelectedTech] = useState([]);
@@ -28,8 +29,8 @@ export default function EditProjectForm({ project }) {
       try {
         const querySnapshot = await getDocs(collection(db, "technologies"));
         const allTech = querySnapshot.docs.map((doc) => ({
-          id: doc.id,
           ...doc.data(),
+          id: doc.id,
         }));
         if (allTech) setTechnologies(allTech);
 
@@ -87,7 +88,7 @@ export default function EditProjectForm({ project }) {
       }
 
       // 1. Update data di tabel 'projects'
-      const projectRef = doc(db, "projects", project.id);
+      const projectRef = doc(db, "projects", String(project.id));
 
       await updateDoc(projectRef, {
         title,
@@ -98,6 +99,7 @@ export default function EditProjectForm({ project }) {
         project_date: projectDate,
         image_url: imageUrl,
         technology_ids: selectedTech,
+        is_archived: isArchived,
       });
 
       setMessage("Project updated successfully!");
@@ -194,6 +196,19 @@ export default function EditProjectForm({ project }) {
           className="w-full p-3 border rounded-md"
           required
         />
+      </div>
+
+      <div className="flex items-center gap-2">
+        <input
+          id="isArchived"
+          type="checkbox"
+          checked={isArchived}
+          onChange={(e) => setIsArchived(e.target.checked)}
+          className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+        />
+        <label htmlFor="isArchived" className="text-sm font-medium text-gray-700 cursor-pointer">
+          Archive this project (do not show in UI)
+        </label>
       </div>
 
       <div className="border p-4 rounded-md">

@@ -22,6 +22,7 @@ export default function AdminPage() {
   const [projectDate, setProjectDate] = useState("");
   const [technologies, setTechnologies] = useState([]);
   const [selectedTech, setSelectedTech] = useState([]);
+  const [isArchived, setIsArchived] = useState(false);
 
   const [loadingSubmit, setLoadingSubmit] = useState(false);
   const [message, setMessage] = useState("");
@@ -43,8 +44,8 @@ export default function AdminPage() {
       try {
         const snapshot = await getDocs(collection(db, "technologies"));
         const techs = snapshot.docs.map((doc) => ({
-          id: doc.id,
           ...doc.data(),
+          id: doc.id,
         }));
         setTechnologies(techs);
       } catch (error) {
@@ -97,6 +98,7 @@ export default function AdminPage() {
         live_url: liveUrl,
         project_date: projectDate,
         technology_ids: selectedTech, // Store array directly
+        is_archived: isArchived,
         created_at: new Date().toISOString(),
       };
 
@@ -114,6 +116,7 @@ export default function AdminPage() {
       setLiveUrl("");
       setProjectDate("");
       setSelectedTech([]);
+      setIsArchived(false);
       e.target.reset();
     } catch (error) {
       setMessage(`Error: ${error.message}`);
@@ -203,6 +206,19 @@ export default function AdminPage() {
               className="w-full p-3 border rounded-md"
               required
             />
+          </div>
+
+          <div className="flex items-center gap-2">
+            <input
+              id="isArchived"
+              type="checkbox"
+              checked={isArchived}
+              onChange={(e) => setIsArchived(e.target.checked)}
+              className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+            />
+            <label htmlFor="isArchived" className="text-sm font-medium text-gray-700 cursor-pointer">
+              Archive this project (do not show in UI)
+            </label>
           </div>
 
           <div className="border p-4 rounded-md">

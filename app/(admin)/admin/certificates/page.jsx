@@ -17,8 +17,8 @@ export default async function ListCertificatesPage() {
     );
     const querySnapshot = await getDocs(q);
     certificates = querySnapshot.docs.map((doc) => ({
-      id: doc.id,
       ...doc.data(),
+      id: doc.id,
     }));
   } catch (error) {
     console.error("Firebase error:", error);

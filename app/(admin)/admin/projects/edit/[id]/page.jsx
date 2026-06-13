@@ -10,7 +10,7 @@ async function getProjectData(id) {
     const docSnap = await getDoc(docRef);
 
     if (docSnap.exists()) {
-      return { id: docSnap.id, ...docSnap.data() };
+      return { ...docSnap.data(), id: docSnap.id };
     } else {
       console.log("No such document!");
       notFound();
@@ -21,7 +21,8 @@ async function getProjectData(id) {
   }
 }
 
-export default async function EditProjectPage({ params }) {
+export default async function EditProjectPage(props) {
+  const params = await props.params;
   const project = await getProjectData(params.id);
 
   return (

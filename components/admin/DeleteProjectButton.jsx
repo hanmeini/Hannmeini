@@ -20,18 +20,6 @@ export default function DeleteProjectButton({ projectId }) {
       } catch (error) {
         alert("Error deleting project: " + error.message);
       }
-
-      // const { error } = await supabase
-      //   .from('projects')
-      //   .delete()
-      //   .eq('id', projectId);
-
-      if (error) {
-        alert("Error deleting project: " + error.message);
-      } else {
-        alert("Project deleted successfully.");
-        router.refresh(); // Refresh halaman daftar proyek
-      }
     }
   };
 

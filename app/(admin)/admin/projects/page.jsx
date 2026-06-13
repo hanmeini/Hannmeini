@@ -1,7 +1,7 @@
-import { supabase } from "@/lib/supabaseClient";
 import Link from "next/link";
 import Image from "next/image";
 import DeleteProjectButton from "@/components/admin/DeleteProjectButton";
+import ArchiveProjectButton from "@/components/admin/ArchiveProjectButton";
 
 export default async function ListProjectsPage() {
   const { db } = await import("@/lib/firebase");
@@ -17,8 +17,8 @@ export default async function ListProjectsPage() {
     );
     const querySnapshot = await getDocs(q);
     projects = querySnapshot.docs.map((doc) => ({
-      id: doc.id,
       ...doc.data(),
+      id: doc.id,
     }));
   } catch (error) {
     console.error("Firebase error details:", error);
@@ -48,6 +48,7 @@ export default async function ListProjectsPage() {
               <th className="p-4 font-semibold">Title</th>
               <th className="p-4 font-semibold">Category</th>
               <th className="p-4 font-semibold">Date</th>
+              <th className="p-4 font-semibold">Status</th>
               <th className="p-4 font-semibold">Actions</th>
             </tr>
           </thead>
@@ -70,6 +71,17 @@ export default async function ListProjectsPage() {
                 <td className="p-4 text-gray-600">
                   {new Date(project.project_date).toLocaleDateString()}
                 </td>
+                <td className="p-4">
+                  {project.is_archived ? (
+                    <span className="bg-yellow-100 text-yellow-800 text-xs px-2.5 py-1.5 rounded-full font-semibold">
+                      Archived
+                    </span>
+                  ) : (
+                    <span className="bg-green-100 text-green-800 text-xs px-2.5 py-1.5 rounded-full font-semibold">
+                      Active
+                    </span>
+                  )}
+                </td>
                 <td className="p-4 flex items-center gap-4">
                   <Link
                     href={`/admin/projects/edit/${project.id}`}
@@ -77,6 +89,10 @@ export default async function ListProjectsPage() {
                   >
                     Edit
                   </Link>
+                  <ArchiveProjectButton
+                    projectId={project.id}
+                    isArchived={project.is_archived || false}
+                  />
                   <DeleteProjectButton projectId={project.id} />
                 </td>
               </tr>

@@ -1,4 +1,3 @@
-import { supabase } from '@/lib/supabaseClient';
 import Link from 'next/link';
 import { Analytics } from "@vercel/analytics/next"
 import VisitorsChart from "@/components/admin/ChartView"
@@ -68,9 +67,30 @@ const AnalyticsCard = () => {
 
 export default async function AdminDashboard() {
   // Ambil jumlah data untuk setiap tabel
-  const { count: projectCount } = await supabase.from('projects').select('id', { count: 'exact', head: true });
-  const { count: certCount } = await supabase.from('certificates').select('id', { count: 'exact', head: true });
-  const { count: expCount } = await supabase.from('experiences').select('id', { count: 'exact', head: true });
+  const { db } = await import("@/lib/firebase");
+  const { collection, getCountFromServer } = await import("firebase/firestore");
+
+  let projectCount = 0;
+  let certCount = 0;
+  let expCount = 0;
+
+  try {
+    const projectColl = collection(db, "projects");
+    const certColl = collection(db, "certificates");
+    const expColl = collection(db, "experiences");
+
+    const [projectSnap, certSnap, expSnap] = await Promise.all([
+      getCountFromServer(projectColl),
+      getCountFromServer(certColl),
+      getCountFromServer(expColl)
+    ]);
+
+    projectCount = projectSnap.data().count;
+    certCount = certSnap.data().count;
+    expCount = expSnap.data().count;
+  } catch (error) {
+    console.error("Error fetching stats from Firestore:", error);
+  }
 
   return (
     <div>

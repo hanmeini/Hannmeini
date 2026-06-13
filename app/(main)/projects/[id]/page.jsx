@@ -1,6 +1,5 @@
-// In app/projects/[id]/page.js
-
-import { supabase } from "@/lib/supabaseClient";
+import { db } from "@/lib/firebase";
+import { doc, getDoc, collection, getDocs } from "firebase/firestore";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import {
@@ -10,16 +9,37 @@ import {
   FiLayers,
 } from "react-icons/fi";
 
-// Fungsi untuk mengambil data satu proyek (tetap sama)
+// Fungsi untuk mengambil data satu proyek
 async function getProject(id) {
-  const { data, error } = await supabase
-    .rpc("get_project_by_id", { p_id: id })
-    .single();
-
-  if (error || !data) {
+  try {
+    const docRef = doc(db, "projects", id);
+    const docSnap = await getDoc(docRef);
+    if (!docSnap.exists()) {
+      notFound();
+    }
+    
+    const data = docSnap.data();
+    
+    // Fetch all technologies to map technology_ids to names
+    const techSnapshot = await getDocs(collection(db, "technologies"));
+    const techMap = {};
+    techSnapshot.forEach((doc) => {
+      techMap[doc.id] = doc.data().name;
+    });
+    
+    const resolvedTechs = data.technology_ids
+      ? data.technology_ids.map((id) => techMap[id]).filter(Boolean)
+      : (data.technologies || []);
+      
+    return {
+      id: docSnap.id,
+      ...data,
+      technologies: resolvedTechs
+    };
+  } catch (error) {
+    console.error("Error fetching project:", error);
     notFound();
   }
-  return data;
 }
 
 // Komponen Info Box (tetap sama)
@@ -122,7 +142,7 @@ export default async function ProjectDetailPage(props) {
               <div>
                 <h3 className="text-sm font-semibold text-gray-500">Stack</h3>
                 <div className="flex flex-wrap gap-2 mt-2">
-                  {project.technologies.map((tech) => (
+                  {project.technologies?.map((tech) => (
                     <span
                       key={tech}
                       className="bg-gray-200 text-gray-800 text-sm font-medium px-3 py-1 rounded-full"

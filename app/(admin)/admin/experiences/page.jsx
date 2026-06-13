@@ -19,8 +19,8 @@ export default async function ListExperiencesPage() {
     );
     const querySnapshot = await getDocs(q);
     experiences = querySnapshot.docs.map((doc) => ({
-      id: doc.id,
       ...doc.data(),
+      id: doc.id,
     }));
   } catch (error) {
     console.error("Firebase error details:", error);

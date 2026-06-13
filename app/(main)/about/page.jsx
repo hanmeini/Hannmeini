@@ -5,7 +5,8 @@ import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FiCode, FiCoffee, FiAward, FiBookOpen } from 'react-icons/fi';
 import Link from 'next/link';
-import { supabase } from '@/lib/supabaseClient'; 
+import { db } from '@/lib/firebase';
+import { collection, getDocs, query, orderBy } from 'firebase/firestore';
 import { FiChevronLeft, FiChevronRight } from 'react-icons/fi';
 import CertificateSkeleton from '@/components/CertificateSkeleton'; 
 import ExperienceSkeleton from '@/components/ExperiencesSkeleton';
@@ -32,15 +33,17 @@ export default function AboutPage() {
   useEffect(() => {
     const fetchCertificates = async () => {
       setLoadingCerts(true);
-      const { data, error } = await supabase
-        .from('certificates')
-        .select('*')
-        .order('issue_date', { ascending: false });
-      if (error) {
+      try {
+        const q = query(collection(db, "certificates"), orderBy("issue_date", "desc"));
+        const querySnapshot = await getDocs(q);
+        const data = querySnapshot.docs.map((doc) => ({
+          ...doc.data(),
+          id: doc.id,
+        }));
+        setCertificates(data);
+      } catch (error) {
         console.error("Could not fetch certificates:", error);
         setCertificates([]);
-      } else {
-        setCertificates(data || []);
       }
       setLoadingCerts(false);
     };
@@ -51,15 +54,17 @@ export default function AboutPage() {
   useEffect(() => {
     const fetchExperiences = async () => {
       setLoadingExp(true);
-      const { data, error } = await supabase
-        .from('experiences')
-        .select('*')
-        .order('created_at', { ascending: false });
-      if (error) {
+      try {
+        const q = query(collection(db, "experiences"), orderBy("created_at", "desc"));
+        const querySnapshot = await getDocs(q);
+        const data = querySnapshot.docs.map((doc) => ({
+          ...doc.data(),
+          id: doc.id,
+        }));
+        setExperiences(data);
+      } catch (error) {
         console.error("Could not fetch experiences:", error);
         setExperiences([]);
-      } else {
-        setExperiences(data || []);
       }
       setLoadingExp(false);
     };
@@ -134,22 +139,22 @@ export default function AboutPage() {
         >
           <div className="flex-1 p-2 md:p-6 text-center">
             <FiCode className="mx-auto w-8 h-8  mb-2" />
-            <p className="text-md md:text-2xl font-bold">10+</p>
+            <p className="text-md md:text-2xl font-bold">15+</p>
             <p className="text-sm text-gray-500">Projects</p>
           </div>
           <div className="flex-1 p-2 md:p-6 text-center">
             <FiCoffee className="mx-auto w-8 h-8  mb-2" />
-            <p className="text-md md:text-2xl font-bold">3+</p>
+            <p className="text-md md:text-2xl font-bold">5+</p>
             <p className="text-sm text-gray-500">Awards</p>
           </div>
           <div className="flex-1 p-2 md:p-6 text-center">
             <FiAward className="mx-auto w-8 h-8  mb-2" />
-            <p className="text-md md:text-2xl font-bold">2+</p>
+            <p className="text-md md:text-2xl font-bold">3+</p>
             <p className="text-sm text-gray-500">Years</p>
           </div>
           <div className="flex-1 p-2 md:p-6 text-center">
             <FiBookOpen className="mx-auto w-8 h-8 mb-2" />
-            <p className="text-md md:text-2xl font-bold">10+</p>
+            <p className="text-md md:text-2xl font-bold">15+</p>
             <p className="text-sm text-gray-500">Skills Learned</p>
           </div>
         </motion.div>

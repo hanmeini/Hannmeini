@@ -87,7 +87,7 @@ export default function Hero() {
             </ShimmerBorderButton>
         </Link>
         
-        <a href="/Resume Raihan-EN.pdf" download>
+        <a href="/CV_Ahmad_Raihan.pdf" download>
             <ShimmerBorderButton primary={false}>
               <span>My CV</span>
               <FiDownloadCloud />

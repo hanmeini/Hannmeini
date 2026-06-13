@@ -5,7 +5,8 @@ import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FiCode, FiCoffee, FiAward, FiBookOpen } from 'react-icons/fi';
 import Link from 'next/link';
-import { supabase } from '@/lib/supabaseClient'; 
+import { db } from '@/lib/firebase';
+import { collection, getDocs, query, orderBy } from 'firebase/firestore';
 import { FiChevronLeft, FiChevronRight } from 'react-icons/fi';
 import CertificateSkeleton from '@/components/CertificateSkeleton'; 
 import ExperienceSkeleton from '@/components/ExperiencesSkeleton';
@@ -20,15 +21,17 @@ const Achievments = () => {
   useEffect(() => {
     const fetchCertificates = async () => {
       setLoadingCerts(true);
-      const { data, error } = await supabase
-        .from('certificates')
-        .select('*')
-        .order('issue_date', { ascending: false });
-      if (error) {
+      try {
+        const q = query(collection(db, "certificates"), orderBy("issue_date", "desc"));
+        const querySnapshot = await getDocs(q);
+        const data = querySnapshot.docs.map((doc) => ({
+          ...doc.data(),
+          id: doc.id,
+        }));
+        setCertificates(data);
+      } catch (error) {
         console.error("Could not fetch certificates:", error);
         setCertificates([]);
-      } else {
-        setCertificates(data || []);
       }
       setLoadingCerts(false);
     };

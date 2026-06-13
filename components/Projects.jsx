@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
-import { supabase } from "@/lib/supabaseClient";
+import { db } from "@/lib/firebase";
+import { collection, getDocs, query, orderBy } from "firebase/firestore";
 import ProjectCard from "./ProjectCard";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
@@ -13,15 +14,18 @@ export default function Projects() {
   useEffect(() => {
     const fetchProjects = async () => {
       setLoading(true);
-      const { data, error } = await supabase
-        .from("projects")
-        .select("*")
-        .order("project_date", { ascending: false });
-
-      if (error) {
-        console.error("Error fetching projects:", error.message);
-      } else {
+      try {
+        const q = query(collection(db, "projects"), orderBy("project_date", "desc"));
+        const querySnapshot = await getDocs(q);
+        const data = querySnapshot.docs
+          .map((doc) => ({
+            ...doc.data(),
+            id: doc.id,
+          }))
+          .filter((project) => project.is_archived !== true);
         setProjects(data);
+      } catch (error) {
+        console.error("Error fetching projects:", error.message);
       }
       setLoading(false);
     };

@@ -1,7 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { supabase } from '@/lib/supabaseClient';
+import { db } from '@/lib/firebase';
+import { collection, addDoc } from 'firebase/firestore';
+import { uploadToCloudinary } from '@/lib/cloudinary';
 import { useRouter } from 'next/navigation';
 
 export default function NewCertificatePage() {
@@ -26,28 +28,18 @@ export default function NewCertificatePage() {
     setMessage('');
 
     try {
-      // 1. Upload gambar ke bucket baru 'certificate-images'
-      const fileName = `${Date.now()}_${imageFile.name}`;
-      const { error: uploadError } = await supabase.storage
-        .from('certificates-image') // Pastikan bucket ini ada
-        .upload(fileName, imageFile);
-      if (uploadError) throw uploadError;
+      // 1. Upload gambar ke Cloudinary
+      const imageUrl = await uploadToCloudinary(imageFile);
 
-      // 2. Dapatkan URL publik
-      const { data: { publicUrl } } = supabase.storage
-        .from('certificates-image')
-        .getPublicUrl(fileName);
-
-      // 3. Insert ke tabel 'certificates'
-      const { error: insertError } = await supabase.from('certificates').insert({
+      // 2. Insert ke Firestore 'certificates'
+      await addDoc(collection(db, 'certificates'), {
         title,
-        description, // Tambahkan deskripsi jika ada kolomnya
+        description,
         issuing_organization: issuingOrganization,
         issue_date: issueDate,
         credential_url: credentialUrl,
-        image_url: publicUrl,
+        image_url: imageUrl,
       });
-      if (insertError) throw insertError;
 
       setMessage('Certificate added successfully!');
       router.push('/admin/certificates');

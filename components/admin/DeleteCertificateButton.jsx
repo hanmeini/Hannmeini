@@ -16,18 +16,6 @@ export default function DeleteCertificateButton({ certificateId }) {
       } catch (error) {
         alert("Error deleting certificate: " + error.message);
       }
-
-      // const { error } = await supabase
-      //   .from('certificates')
-      //   .delete()
-      //   .eq('id', certificateId);
-
-      if (error) {
-        alert("Error deleting certificate: " + error.message);
-      } else {
-        alert("Certificate deleted successfully.");
-        router.refresh();
-      }
     }
   };
 

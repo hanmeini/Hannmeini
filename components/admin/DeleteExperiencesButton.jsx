@@ -16,18 +16,6 @@ export default function DeleteExperienceButton({ experienceId }) {
       } catch (error) {
         alert("Error deleting experience: " + error.message);
       }
-
-      // const { error } = await supabase
-      //   .from('experiences')
-      //   .delete()
-      //   .eq('id', experienceId);
-
-      if (error) {
-        alert("Error deleting experience: " + error.message);
-      } else {
-        alert("Experience deleted successfully.");
-        router.refresh(); // Refresh halaman daftar
-      }
     }
   };
 

@@ -26,10 +26,26 @@ export default function AllProjectsPage() {
         );
         const querySnapshot = await getDocs(q);
 
-        const projectsData = querySnapshot.docs.map((doc) => ({
-          id: doc.id,
-          ...doc.data(),
-        }));
+        // Fetch all technologies to map technology_ids to names
+        const techSnapshot = await getDocs(collection(db, "technologies"));
+        const techMap = {};
+        techSnapshot.forEach((doc) => {
+          techMap[doc.id] = doc.data().name;
+        });
+
+        const projectsData = querySnapshot.docs
+          .map((doc) => {
+            const data = doc.data();
+            const resolvedTechs = data.technology_ids
+              ? data.technology_ids.map((id) => techMap[id]).filter(Boolean)
+              : (data.technologies || []);
+            return {
+              ...data,
+              technologies: resolvedTechs,
+              id: doc.id,
+            };
+          })
+          .filter((project) => project.is_archived !== true);
 
         setProjects(projectsData);
       } catch (error) {
