@@ -112,6 +112,35 @@ export function classifyExperience(exp: Experience): ExperienceType {
 
   const combined = `${exp.title || ""} ${exp.categories || ""}`.toLowerCase();
 
+  // Check explicit academic projects first
+  if (
+    combined.includes("pjbl") ||
+    combined.includes("academic project") ||
+    combined.includes("final semester project")
+  ) {
+    return "academic";
+  }
+
+  // Check competitions & achievements before role titles (e.g., "Finalist & Frontend Developer")
+  if (
+    combined.includes("competition") ||
+    combined.includes("finalist") ||
+    combined.includes("winner") ||
+    combined.includes("place") ||
+    combined.includes("runner-up") ||
+    combined.includes("hackathon") ||
+    combined.includes("lomba") ||
+    combined.includes("beefest") ||
+    combined.includes("udinus") ||
+    combined.includes("dinacom") ||
+    combined.includes("fusiontech") ||
+    combined.includes("achievement") ||
+    combined.includes("championship")
+  ) {
+    return "competition";
+  }
+
+  // Check professional work & internships
   if (
     combined.includes("synergy mondo") ||
     combined.includes("can creative") ||
@@ -121,24 +150,10 @@ export function classifyExperience(exp: Experience): ExperienceType {
     combined.includes("fullstack developer") ||
     combined.includes("full-stack developer") ||
     combined.includes("backend developer") ||
-    combined.includes("frontend developer")
+    combined.includes("frontend developer") ||
+    combined.includes("software engineer")
   ) {
-    // Distinguish academic projects that mention "Frontend Developer"
-    if (
-      combined.includes("pjbl") ||
-      combined.includes("academic project")
-    ) {
-      return "academic";
-    }
     return "work";
-  }
-
-  if (
-    combined.includes("pjbl") ||
-    combined.includes("academic project") ||
-    combined.includes("final semester project")
-  ) {
-    return "academic";
   }
 
   return "competition";
