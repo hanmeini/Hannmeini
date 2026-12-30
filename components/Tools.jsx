@@ -16,7 +16,7 @@ export default function Tools() {
     <section id="tools" className="py-20 px-4 bg-white">
       <div className="max-w-6xl mx-auto">
         <div className="items-center mb-4 md:mb-10">
-          <h2 className="text-xl md:text-3xl font-bold" style={{ fontFamily:'asgard' }}>Tools & Technologies</h2>
+          <h2 className="text-xl md:text-3xl font-bold font-asgard">Tools &amp; Technologies</h2>
         </div>
         <hr className='my-5 border-gray-300' />
         <div className="relative w-full overflow-hidden">

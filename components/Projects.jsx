@@ -36,10 +36,7 @@ export default function Projects() {
     <section id="projects" className="py-10 px-4">
       <div className="max-w-[68rem] mx-auto">
         <div className="flex justify-between items-center">
-          <h2
-            className="text-xl md:text-3xl font-bold"
-            style={{ fontFamily: "asgard" }}
-          >
+          <h2 className="text-xl md:text-3xl font-bold font-asgard">
             My works
           </h2>
           <Link
@@ -75,8 +72,7 @@ export default function Projects() {
         <div className="mt-12 flex justify-center">
           <Link
             href="/projects"
-            style={{ fontFamily: "asgard" }}
-            className="bg-black text-white px-8 py-3 rounded-full font-medium hover:bg-gray-800 hover:scale-105 transition-all duration-300 ease-in-out"
+            className="bg-black text-white px-8 py-3 rounded-full font-medium font-asgard hover:bg-gray-800 hover:scale-105 transition-all duration-300 ease-in-out"
           >
             See More
           </Link>

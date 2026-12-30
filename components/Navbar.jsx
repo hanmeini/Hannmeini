@@ -67,7 +67,7 @@ export default function Navbar() {
             <Link href="/projects" className="hover:text-blue-600 hover:-translate-y-1 transition-all duration-300 ease-in-out">Project</Link>
             <Link href="/#contact" className="hover:text-blue-600 hover:-translate-y-1 transition-all duration-300 ease-in-out">Contact</Link>
           </div>
-          <button onClick={() => setMobileMenuOpen(true)} className="md:hidden p-2 -ml-2">
+          <button onClick={() => setMobileMenuOpen(true)} aria-label="Open menu" className="md:hidden p-2 -ml-2">
             <CiMenuFries size={24} />
           </button>
         </div>
@@ -91,7 +91,7 @@ export default function Navbar() {
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex justify-between items-center p-4 border-b">
-                  <button onClick={() => setMobileMenuOpen(false)} className="p-2">
+                  <button onClick={() => setMobileMenuOpen(false)} aria-label="Close menu" className="p-2">
                     <CiMenuFries size={24} />
                   </button>
               </div>
@@ -137,7 +137,7 @@ export default function Navbar() {
                   <hr className="my-6" />
                   <div className="space-y-2">
                       <motion.p variants={itemVariants} className="px-3 text-sm font-semibold text-gray-400">FIND ME ON</motion.p>
-                      <motion.a variants={itemVariants} href="https://github.com/hanmeini" target="_blank" className="flex row items-center gap-4 p-3 rounded-lg text-base font-medium text-gray-700 hover:bg-gray-100 transition-colors">
+                      <motion.a variants={itemVariants} href="https://github.com/hanmeini" target="_blank" rel="noopener noreferrer" className="flex row items-center gap-4 p-3 rounded-lg text-base font-medium text-gray-700 hover:bg-gray-100 transition-colors">
                       <FaGithub />
                           GitHub
                       </motion.a>

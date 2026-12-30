@@ -2,19 +2,18 @@
 import { useState, useEffect } from "react";
 import { db } from "@/lib/firebase";
 import { doc, updateDoc, collection, getDocs } from "firebase/firestore";
-import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 
 export default function EditProjectForm({ project }) {
-  const [title, setTitle] = useState(project.title);
-  const [description, setDescription] = useState(project.description);
-  const [category, setCategory] = useState(project.category);
-  const [githubUrl, setGithubUrl] = useState(project.github_url);
-  const [liveUrl, setLiveUrl] = useState(project.live_url);
-  const [projectDate, setProjectDate] = useState(project.project_date);
+  const [title, setTitle] = useState(project.title || "");
+  const [description, setDescription] = useState(project.description || "");
+  const [category, setCategory] = useState(project.category || "");
+  const [githubUrl, setGithubUrl] = useState(project.github_url || "");
+  const [liveUrl, setLiveUrl] = useState(project.live_url || "");
+  const [projectDate, setProjectDate] = useState(project.project_date || "");
   const [imageFile, setImageFile] = useState(null);
-  const [currentImageUrl, setCurrentImageUrl] = useState(project.image_url);
+  const [currentImageUrl, setCurrentImageUrl] = useState(project.image_url || "");
   const [isArchived, setIsArchived] = useState(project.is_archived || false);
 
   const [technologies, setTechnologies] = useState([]);
@@ -51,7 +50,7 @@ export default function EditProjectForm({ project }) {
           const selectedIds = allTech
             .filter((tech) =>
               project.technologies.some(
-                (t) => t === tech.name || t.name === tech.name
+                (t) => t === tech.name || t?.name === tech.name
               )
             )
             .map((tech) => tech.id);
@@ -150,13 +149,15 @@ export default function EditProjectForm({ project }) {
           Project Image
         </label>
         <div className="flex items-center gap-4">
-          <Image
-            src={currentImageUrl}
-            alt="Current project image"
-            width={100}
-            height={56}
-            className="rounded-md object-cover border"
-          />
+          {currentImageUrl && (
+            <Image
+              src={currentImageUrl}
+              alt="Current project image"
+              width={100}
+              height={56}
+              className="rounded-md object-cover border"
+            />
+          )}
           <input
             type="file"
             onChange={(e) => setImageFile(e.target.files[0])}

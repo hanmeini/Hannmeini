@@ -1,29 +1,31 @@
 import { db } from "@/lib/firebase";
 import { doc, getDoc } from "firebase/firestore";
-import EditProjectForm from "@/components/admin/EditProjects";
 import { notFound } from "next/navigation";
+import { requireAdminSession } from "@/lib/authServer";
+import EditProjectForm from "@/components/admin/EditProjects";
 
-// Fungsi ini mengambil data awal untuk satu proyek
+export const dynamic = "force-dynamic";
+
 async function getProjectData(id) {
   try {
     const docRef = doc(db, "projects", id);
     const docSnap = await getDoc(docRef);
-
-    if (docSnap.exists()) {
-      return { ...docSnap.data(), id: docSnap.id };
-    } else {
-      console.log("No such document!");
-      notFound();
-    }
+    if (!docSnap.exists()) return null;
+    return { ...docSnap.data(), id: docSnap.id };
   } catch (error) {
     console.error("Error fetching project:", error);
-    notFound();
+    return null;
   }
 }
 
 export default async function EditProjectPage(props) {
+  await requireAdminSession();
   const params = await props.params;
   const project = await getProjectData(params.id);
+
+  if (!project) {
+    notFound();
+  }
 
   return (
     <div>

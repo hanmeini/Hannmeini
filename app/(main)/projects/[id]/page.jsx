@@ -9,59 +9,62 @@ import {
   FiLayers,
 } from "react-icons/fi";
 
-// Fungsi untuk mengambil data satu proyek
 async function getProject(id) {
   try {
     const docRef = doc(db, "projects", id);
     const docSnap = await getDoc(docRef);
     if (!docSnap.exists()) {
-      notFound();
+      return null;
     }
-    
+
     const data = docSnap.data();
-    
-    // Fetch all technologies to map technology_ids to names
+
     const techSnapshot = await getDocs(collection(db, "technologies"));
     const techMap = {};
-    techSnapshot.forEach((doc) => {
-      techMap[doc.id] = doc.data().name;
+    techSnapshot.forEach((techDoc) => {
+      techMap[techDoc.id] = techDoc.data().name;
     });
-    
+
     const resolvedTechs = data.technology_ids
-      ? data.technology_ids.map((id) => techMap[id]).filter(Boolean)
-      : (data.technologies || []);
-      
+      ? data.technology_ids.map((techId) => techMap[techId]).filter(Boolean)
+      : data.technologies || [];
+
     return {
       id: docSnap.id,
       ...data,
-      technologies: resolvedTechs
+      technologies: resolvedTechs,
     };
   } catch (error) {
     console.error("Error fetching project:", error);
-    notFound();
+    return null;
   }
 }
 
-// Komponen Info Box (tetap sama)
 function InfoBox({ icon, title, value, isLink = false }) {
   const Icon = icon;
+  const displayValue = value ? String(value) : "";
+
   return (
     <div className="bg-gray-50 p-6 rounded-lg border border-gray-200">
       <div className="flex items-start gap-4">
-        <Icon className="w-6 h-6 text-gray-500 mt-1" />
-        <div>
+        <Icon className="w-6 h-6 text-gray-500 mt-1 flex-shrink-0" />
+        <div className="min-w-0">
           <h3 className="text-sm font-semibold text-gray-500">{title}</h3>
-          {isLink ? (
+          {!displayValue ? (
+            <p className="text-lg font-medium text-gray-400">Not available</p>
+          ) : isLink ? (
             <a
-              href={value}
+              href={displayValue}
               target="_blank"
               rel="noopener noreferrer"
               className="text-lg font-semibold text-blue-600 hover:underline break-all"
             >
-              {value.replace("https://", "")}
+              {displayValue.replace(/^https?:\/\//, "")}
             </a>
           ) : (
-            <p className="text-lg font-semibold text-gray-800">{value}</p>
+            <p className="text-lg font-semibold text-gray-800">
+              {displayValue}
+            </p>
           )}
         </div>
       </div>
@@ -69,36 +72,34 @@ function InfoBox({ icon, title, value, isLink = false }) {
   );
 }
 
-// Komponen utama halaman detail (sudah diperbaiki)
 export default async function ProjectDetailPage(props) {
   const params = await props.params;
   const project = await getProject(params.id);
 
-  // The useState hook has been removed. That's the only change needed.
+  if (!project) {
+    notFound();
+  }
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-24 sm:py-32">
       <main>
-        {/* Bagian Utama: Gambar & Deskripsi */}
         <div className="group grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-          {/* Kolom Kiri: Gambar */}
-          <div className="w-full h-80 lg:h-[450px] relative rounded-lg overflow-hidden transition-all duration-500 ease-in-out group-hover:shadow-xl group-hover:-translate-y-2">
-            <Image
-              src={project.image_url}
-              alt={`Showcase image for ${project.title}`}
-              fill
-              className="object-cover rounded-xl"
-              priority
-            />
+          <div className="w-full h-80 lg:h-[450px] relative rounded-lg overflow-hidden bg-gray-100 transition-all duration-500 ease-in-out group-hover:shadow-xl group-hover:-translate-y-2">
+            {project.image_url && (
+              <Image
+                src={project.image_url}
+                alt={`Showcase image for ${project.title}`}
+                fill
+                sizes="(max-width: 1024px) 100vw, 50vw"
+                className="object-cover rounded-xl"
+                priority
+              />
+            )}
           </div>
 
-          {/* Kolom Kanan: Deskripsi */}
           <div className="flex flex-col justify-center">
             <h1 className="text-4xl md:text-5xl font-medium text-gray-900 inline-block">
-              <span
-                className="pb-2 bg-gradient-to-r from-black to-black bg-no-repeat bg-bottom bg-[length:0%_3px] group-hover:bg-[length:100%_3px] transition-all duration-500"
-                style={{ fontFamily: "asgard" }}
-              >
+              <span className="pb-2 font-asgard bg-gradient-to-r from-black to-black bg-no-repeat bg-bottom bg-[length:0%_3px] group-hover:bg-[length:100%_3px] transition-all duration-500">
                 {project.title}
               </span>
             </h1>
@@ -122,7 +123,6 @@ export default async function ProjectDetailPage(props) {
           </div>
         </div>
 
-        {/* Bagian Bawah: Grid Info */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mt-16 lg:mt-24">
           <InfoBox
             icon={FiClipboard}
@@ -135,21 +135,24 @@ export default async function ProjectDetailPage(props) {
             value={project.github_url}
             isLink={true}
           />
-          {/* Stack Box */}
           <div className="bg-gray-50 p-6 rounded-lg border border-gray-200">
             <div className="flex items-start gap-4">
-              <FiLayers className="w-6 h-6 text-gray-500 mt-1" />
+              <FiLayers className="w-6 h-6 text-gray-500 mt-1 flex-shrink-0" />
               <div>
                 <h3 className="text-sm font-semibold text-gray-500">Stack</h3>
                 <div className="flex flex-wrap gap-2 mt-2">
-                  {project.technologies?.map((tech) => (
-                    <span
-                      key={tech}
-                      className="bg-gray-200 text-gray-800 text-sm font-medium px-3 py-1 rounded-full"
-                    >
-                      {tech}
-                    </span>
-                  ))}
+                  {project.technologies?.length > 0 ? (
+                    project.technologies.map((tech) => (
+                      <span
+                        key={tech}
+                        className="bg-gray-200 text-gray-800 text-sm font-medium px-3 py-1 rounded-full"
+                      >
+                        {tech}
+                      </span>
+                    ))
+                  ) : (
+                    <span className="text-sm text-gray-400">Not specified</span>
+                  )}
                 </div>
               </div>
             </div>

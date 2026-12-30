@@ -37,16 +37,21 @@ export const metadata = {
     template: "%s | Hanmeini",
   },
   description:
-    "Portfolio of Ahmad Raihan, a Software Engineer passionate about building digital solutions with clean code and solid UX.",
+    "Portfolio of Ahmad Raihan Khomeini Saputra, an Informatics Engineering student at UNNES and Fullstack Developer focused on building scalable digital solutions with clean code and solid UX.",
   keywords: [
     "Software Engineer",
+    "Fullstack Developer",
     "Web Developer",
     "Next.js",
     "React",
+    "Nuxt.js",
+    "Laravel",
     "Portfolio",
     "Ahmad Raihan",
     "Hanmeini",
     "Ahmad Raihan Khomeini Saputra",
+    "Universitas Negeri Semarang",
+    "UNNES",
     "SMK N 8 Semarang",
     "Jasa Pembuatan Website",
     "Jasa Pembuatan Aplikasi",
@@ -68,11 +73,6 @@ export const metadata = {
     title: "Hanmeini - Ahmad Raihan",
     description: "Software Engineer portfolio.",
     creator: "@hanmeini_", // Assuming/Placeholder
-  },
-  icons: {
-    icon: "/logos/image.png",
-    shortcut: "/logos/image.png",
-    apple: "/logos/image.png",
   },
   robots: {
     index: true,

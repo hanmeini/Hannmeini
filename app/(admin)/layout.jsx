@@ -1,10 +1,6 @@
 import "../globals.css";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
-import { Manrope } from "next/font/google";
+import { Manrope, Playfair_Display } from "next/font/google";
 import localFont from "next/font/local";
-import { Playfair_Display } from "next/font/google";
-import { Analytics } from "@vercel/analytics/next";
 
 const asgard = localFont({
   src: "../../fonts/AsgardTrial-FitRegular.ttf",
@@ -30,11 +26,13 @@ const playfair = Playfair_Display({
   variable: "--font-playfair",
   display: "swap",
 });
+
 export const metadata = {
   title: "Admin Panel - Hanmeini",
   description: "Admin area for portfolio management",
-  icons: {
-    icon: "/logos/image.png",
+  robots: {
+    index: false,
+    follow: false,
   },
 };
 

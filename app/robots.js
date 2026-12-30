@@ -3,7 +3,7 @@ export default function robots() {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/admin/", "/api/"], // Disallow admin and api routes
+      disallow: ["/admin/", "/api/", "/login"],
     },
     sitemap: "https://www.hanmeini.my.id/sitemap.xml",
   };

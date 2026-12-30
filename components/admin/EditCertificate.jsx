@@ -1,10 +1,8 @@
 "use client";
 
 import { useState } from "react";
-// import { supabase } from '@/lib/supabaseClient';
 import { db } from "@/lib/firebase";
 import { doc, updateDoc } from "firebase/firestore";
-import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 
@@ -161,13 +159,15 @@ export default function EditCertificateForm({ certificate }) {
           Change Certificate Image
         </label>
         <div className="flex items-center gap-4 mt-2">
-          <Image
-            src={currentImageUrl}
-            alt="Current certificate image"
-            width={120}
-            height={84}
-            className="rounded-md object-cover border"
-          />
+          {currentImageUrl && (
+            <Image
+              src={currentImageUrl}
+              alt="Current certificate image"
+              width={120}
+              height={84}
+              className="rounded-md object-cover border"
+            />
+          )}
           <input
             type="file"
             onChange={(e) => setImageFile(e.target.files[0])}

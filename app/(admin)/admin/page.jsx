@@ -1,7 +1,8 @@
 import Link from 'next/link';
-import { Analytics } from "@vercel/analytics/next"
-import VisitorsChart from "@/components/admin/ChartView"
-import { FiFileText, FiAward, FiBriefcase, FiPlus, FiBarChart2, FiExternalLink } from 'react-icons/fi';
+import { requireAdminSession } from '@/lib/authServer';
+import { FiFileText, FiAward, FiBriefcase, FiPlus } from 'react-icons/fi';
+
+export const dynamic = 'force-dynamic';
 
 // Komponen Kartu Statistik
 const StatCard = ({ title, value, icon, color }) => {
@@ -32,40 +33,9 @@ const ActionButton = ({ title, href, icon, color }) => {
   );
 };
 
-// Komponen Baru untuk Kartu Analitik
-const AnalyticsCard = () => {
-  return (
-    <div className="bg-white p-6 rounded-lg shadow col-span-1 md:col-span-3">
-      <div className="flex flex-col md:flex-row items-start gap-6">
-        <FiBarChart2 className="w-8 h-8 text-indigo-500 flex-shrink-0" />
-        <div className="w-full">
-          <h3 className="text-xl font-bold text-gray-800">Website Analytics</h3>
-          <p className="text-gray-600 mt-2 mb-4">
-            A summary of visitor traffic over the last 7 days. For a detailed report, please visit your Vercel Analytics dashboard.
-          </p>
-          
-          {/* Container untuk Chart */}
-          <div className="w-full h-64 mb-4">
-            <VisitorsChart />
-            <Analytics/>
-          </div>
-
-          <a 
-            href="https://vercel.com/hanmeinis-projects/hanmeini/analytics?environment=all" 
-            target="_blank" 
-            rel="noopener noreferrer" 
-            className="inline-flex items-center gap-2 bg-indigo-500 text-white font-semibold px-4 py-2 rounded-lg hover:bg-indigo-600 transition-colors"
-          >
-            <FiExternalLink />
-            View Full Analytics
-          </a>
-        </div>
-      </div>
-    </div>
-  );
-};
-
 export default async function AdminDashboard() {
+  await requireAdminSession();
+
   // Ambil jumlah data untuk setiap tabel
   const { db } = await import("@/lib/firebase");
   const { collection, getCountFromServer } = await import("firebase/firestore");

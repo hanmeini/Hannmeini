@@ -62,14 +62,11 @@ export default function AllProjectsPage() {
       <main className="max-w-7xl mx-auto px-4 py-24 sm:py-32">
         {/* Header */}
         <div className="text-center mb-16">
-          <h1
-            className="text-4xl md:text-5xl font-bold text-gray-900"
-            style={{ fontFamily: "asgard" }}
-          >
-            Let's See My Project
+          <h1 className="text-4xl md:text-5xl font-bold font-asgard text-gray-900">
+            Let&apos;s See My Project
           </h1>
           <p className="mt-4 text-lg text-gray-600">
-            These are some of the projects I've made
+            These are some of the projects I&apos;ve made
           </p>
         </div>
 

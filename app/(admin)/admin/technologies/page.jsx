@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { requireAdminSession } from "@/lib/authServer";
 import { db } from "@/lib/firebase";
 import { collection, getDocs, query, orderBy } from "firebase/firestore";
 import DeleteTechnologyButton from "@/components/admin/DeleteTechnologyButton";
@@ -6,6 +7,8 @@ import DeleteTechnologyButton from "@/components/admin/DeleteTechnologyButton";
 export const dynamic = "force-dynamic";
 
 export default async function TechnologiesPage() {
+  await requireAdminSession();
+
   let technologies = [];
   try {
     const q = query(collection(db, "technologies"), orderBy("name"));

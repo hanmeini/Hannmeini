@@ -1,18 +1,53 @@
 @import "tailwindcss";
 
+@theme inline {
+  --font-manrope: var(--font-manrope), sans-serif;
+  --font-sans: var(--font-satoshi), var(--font-manrope), sans-serif;
+  --font-display: var(--font-playfair), serif;
+  --font-asgard: var(--font-asgard), sans-serif;
+
+  --animate-float: float 3s ease-in-out infinite;
+  --animate-blink: blink 1s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  --animate-border-spin: border-spin 7s linear infinite;
+
+  @keyframes float {
+    0%, 100% {
+      transform: translateY(0px);
+    }
+    50% {
+      transform: translateY(-15px);
+    }
+  }
+
+  @keyframes blink {
+    0%, 100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes border-spin {
+    100% {
+      transform: rotate(360deg);
+    }
+  }
+}
+
 :root {
   --color-background: #ffffff;
   --color-foreground: #0a0a0a;
 }
 
-/*  Chrome, Safari dan Opera */
+/* Chrome, Safari dan Opera */
 .no-scrollbar::-webkit-scrollbar {
-    display: none;
+  display: none;
 }
 
 .no-scrollbar {
-    -ms-overflow-style: none;  /* IE and Edge */
-    scrollbar-width: none;  /* Firefox */
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
 }
 
 .logoSwiper .swiper-wrapper {
@@ -20,8 +55,12 @@
 }
 
 @keyframes marquee {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
 }
 
 .animate-marquee {
@@ -35,8 +74,7 @@ body {
   padding: 0;
   background-color: #ffffff;
   scroll-behavior: smooth;
-  overflow-x: hidden; 
-  font-family: satoshi;
+  overflow-x: hidden;
+  font-family: var(--font-satoshi), var(--font-manrope), sans-serif;
   position: relative;
 }
-

@@ -1,9 +1,20 @@
 import Link from "next/link";
 import Image from "next/image";
+import { requireAdminSession } from "@/lib/authServer";
 import DeleteProjectButton from "@/components/admin/DeleteProjectButton";
 import ArchiveProjectButton from "@/components/admin/ArchiveProjectButton";
 
+export const dynamic = "force-dynamic";
+
+function formatDate(value) {
+  if (!value) return "-";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "-" : date.toLocaleDateString();
+}
+
 export default async function ListProjectsPage() {
+  await requireAdminSession();
+
   const { db } = await import("@/lib/firebase");
   const { collection, getDocs, query, orderBy } = await import(
     "firebase/firestore"
@@ -24,14 +35,9 @@ export default async function ListProjectsPage() {
     console.error("Firebase error details:", error);
   }
 
-  // const { data: projects, error } = await supabase
-  //   .from('projects')
-  //   .select('*')
-  //   .order('project_date', { ascending: false });
-
   return (
     <div>
-      <div className="flex justify-between items-center mb-6">
+      <div className="flex flex-wrap justify-between items-center gap-4 mb-6">
         <h1 className="text-3xl font-bold">Manage Projects</h1>
         <Link
           href="/admin/projects/new"
@@ -53,50 +59,64 @@ export default async function ListProjectsPage() {
             </tr>
           </thead>
           <tbody>
-            {projects.map((project) => (
-              <tr key={project.id} className="border-b hover:bg-gray-50">
-                <td className="p-4">
-                  <Image
-                    src={project.image_url}
-                    alt={project.title}
-                    width={80}
-                    height={45}
-                    className="rounded object-cover"
-                  />
-                </td>
-                <td className="p-4 font-medium text-gray-800">
-                  {project.title}
-                </td>
-                <td className="p-4 text-gray-600">{project.category}</td>
-                <td className="p-4 text-gray-600">
-                  {new Date(project.project_date).toLocaleDateString()}
-                </td>
-                <td className="p-4">
-                  {project.is_archived ? (
-                    <span className="bg-yellow-100 text-yellow-800 text-xs px-2.5 py-1.5 rounded-full font-semibold">
-                      Archived
-                    </span>
-                  ) : (
-                    <span className="bg-green-100 text-green-800 text-xs px-2.5 py-1.5 rounded-full font-semibold">
-                      Active
-                    </span>
-                  )}
-                </td>
-                <td className="p-4 flex items-center gap-4">
-                  <Link
-                    href={`/admin/projects/edit/${project.id}`}
-                    className="text-blue-500 hover:underline"
-                  >
-                    Edit
-                  </Link>
-                  <ArchiveProjectButton
-                    projectId={project.id}
-                    isArchived={project.is_archived || false}
-                  />
-                  <DeleteProjectButton projectId={project.id} />
+            {projects.length === 0 ? (
+              <tr>
+                <td colSpan={6} className="p-6 text-center text-gray-500">
+                  No projects found.
                 </td>
               </tr>
-            ))}
+            ) : (
+              projects.map((project) => (
+                <tr key={project.id} className="border-b hover:bg-gray-50">
+                  <td className="p-4">
+                    {project.image_url ? (
+                      <Image
+                        src={project.image_url}
+                        alt={project.title || "Project image"}
+                        width={80}
+                        height={45}
+                        className="rounded object-cover"
+                      />
+                    ) : (
+                      <div className="w-20 h-11 rounded bg-gray-200 flex items-center justify-center text-xs text-gray-500">
+                        No image
+                      </div>
+                    )}
+                  </td>
+                  <td className="p-4 font-medium text-gray-800">
+                    {project.title}
+                  </td>
+                  <td className="p-4 text-gray-600">{project.category}</td>
+                  <td className="p-4 text-gray-600">
+                    {formatDate(project.project_date)}
+                  </td>
+                  <td className="p-4">
+                    {project.is_archived ? (
+                      <span className="bg-yellow-100 text-yellow-800 text-xs px-2.5 py-1.5 rounded-full font-semibold">
+                        Archived
+                      </span>
+                    ) : (
+                      <span className="bg-green-100 text-green-800 text-xs px-2.5 py-1.5 rounded-full font-semibold">
+                        Active
+                      </span>
+                    )}
+                  </td>
+                  <td className="p-4 flex items-center gap-4">
+                    <Link
+                      href={`/admin/projects/edit/${project.id}`}
+                      className="text-blue-500 hover:underline"
+                    >
+                      Edit
+                    </Link>
+                    <ArchiveProjectButton
+                      projectId={project.id}
+                      isArchived={project.is_archived || false}
+                    />
+                    <DeleteProjectButton projectId={project.id} />
+                  </td>
+                </tr>
+              ))
+            )}
           </tbody>
         </table>
       </div>
