@@ -1,8 +1,9 @@
 import Link from "next/link";
+import { FiPlus } from "react-icons/fi";
 import { requireAdminSession } from "@/lib/authServer";
 import { db } from "@/lib/firebase";
 import { collection, getDocs, query, orderBy } from "firebase/firestore";
-import DeleteTechnologyButton from "@/components/admin/DeleteTechnologyButton";
+import TechnologiesGrid from "@/components/admin/TechnologiesGrid";
 import type { Technology } from "@/types";
 
 export const dynamic = "force-dynamic";
@@ -23,42 +24,26 @@ export default async function TechnologiesPage() {
   }
 
   return (
-    <div>
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-3xl font-bold">Manage Technologies</h1>
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">
+            Technologies
+          </h1>
+          <p className="text-sm text-gray-500 mt-0.5">
+            Daftar tag teknologi yang dipakai di halaman project.
+          </p>
+        </div>
         <Link
           href="/admin/technologies/new"
-          className="bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600 transition-colors"
+          className="inline-flex items-center justify-center gap-2 bg-gray-900 text-white px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-gray-800 transition-colors w-full sm:w-auto"
         >
-          + Add New Technology
+          <FiPlus className="w-4 h-4" />
+          Add Technology
         </Link>
       </div>
 
-      <div className="bg-white p-6 rounded-lg shadow">
-        {technologies.length === 0 ? (
-          <p className="text-gray-500">No technologies found.</p>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {technologies.map((tech) => (
-              <div
-                key={tech.id}
-                className="flex items-center justify-between p-4 border rounded-lg hover:shadow-md transition-shadow"
-              >
-                <div className="font-medium text-lg">{tech.name}</div>
-                <div className="flex items-center gap-3">
-                  <Link
-                    href={`/admin/technologies/edit/${tech.id}`}
-                    className="text-blue-500 hover:text-blue-700"
-                  >
-                    Edit
-                  </Link>
-                  <DeleteTechnologyButton techId={tech.id} />
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
+      <TechnologiesGrid technologies={technologies} />
     </div>
   );
 }

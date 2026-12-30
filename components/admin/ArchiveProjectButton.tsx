@@ -24,7 +24,6 @@ export default function ArchiveProjectButton({
         await updateDoc(doc(db, "projects", projectId.toString()), {
           is_archived: !isArchived,
         });
-        alert(`Project successfully ${isArchived ? "unarchived" : "archived"}.`);
         router.refresh();
       } catch (error) {
         const message =
@@ -41,15 +40,15 @@ export default function ArchiveProjectButton({
       type="button"
       onClick={handleToggleArchive}
       disabled={loading}
-      className={`p-2 rounded-full transition-colors flex items-center justify-center cursor-pointer ${
+      className={`min-h-[36px] min-w-[36px] p-2 rounded-lg transition-colors inline-flex items-center justify-center cursor-pointer disabled:opacity-50 ${
         isArchived
-          ? "text-green-600 hover:bg-green-100 hover:text-green-800"
-          : "text-amber-600 hover:bg-amber-100 hover:text-amber-800"
+          ? "text-green-700 bg-green-50 hover:bg-green-100"
+          : "text-amber-700 bg-amber-50 hover:bg-amber-100"
       }`}
       title={isArchived ? "Unarchive Project" : "Archive Project"}
       aria-label={isArchived ? "Unarchive Project" : "Archive Project"}
     >
-      <FiArchive className="w-5 h-5" />
+      <FiArchive className="w-4 h-4" />
     </button>
   );
 }
